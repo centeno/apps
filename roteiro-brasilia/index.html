@@ -1,0 +1,1533 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O Roteiro</title>
+<style>
+  :root {
+    --bg: #f6f5f2;
+    --surface: #ffffff;
+    --surface-2: #efede8;
+    --border: #e2dfd8;
+    --text: #1c1b18;
+    --muted: #6f6b62;
+    --accent: #0f6f5c;
+    --accent-soft: #e0efe9;
+    --danger: #b3402a;
+    --danger-soft: #f6e3dd;
+    --warn: #9a6b12;
+    --warn-soft: #f5ead2;
+    --info: #2b5d8a;
+    --info-soft: #dfeaf4;
+    --shadow: 0 1px 2px rgba(28, 27, 24, .06), 0 8px 24px rgba(28, 27, 24, .05);
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161513;
+      --surface: #201f1c;
+      --surface-2: #2a2925;
+      --border: #35332e;
+      --text: #ece9e2;
+      --muted: #a29d92;
+      --accent: #4fb99e;
+      --accent-soft: #1e332d;
+      --danger: #e07b5f;
+      --danger-soft: #3a241e;
+      --warn: #d9a94e;
+      --warn-soft: #362c17;
+      --info: #7aaad4;
+      --info-soft: #1f2d3a;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: light dark; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button, select { font: inherit; color: inherit; }
+
+  .shell { max-width: 1100px; margin: 0 auto; padding: 20px 16px 80px; }
+
+  .app-header { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 8px 2px 16px; }
+  .app-header h1 { margin: 0; font-size: 26px; letter-spacing: -.02em; }
+  .app-header .sub { color: var(--muted); font-size: 14px; }
+  .header-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+  .btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 999px; padding: 7px 14px; cursor: pointer; font-size: 13px; font-weight: 600;
+  }
+  .btn:hover { border-color: var(--muted); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .notice { background: var(--accent-soft); color: var(--accent); border-radius: 10px; padding: 8px 14px; font-size: 13px; margin-bottom: 10px; }
+  .notes-banner {
+    display: block; width: 100%; text-align: left; background: var(--warn-soft); color: var(--warn);
+    border: none; border-radius: 10px; padding: 7px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; margin-bottom: 10px;
+  }
+  .notes-list {
+    background: var(--warn-soft); color: var(--warn); border-radius: 10px; padding: 8px 12px; font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin: -6px 0 10px; display: grid; gap: 2px;
+  }
+
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 14px; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    border: 1px solid var(--border); background: var(--surface); border-radius: 999px;
+    padding: 7px 14px; cursor: pointer; white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--muted);
+  }
+  .tab.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .tab .count { opacity: .6; font-weight: 500; margin-left: 4px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 16px;
+  }
+  .card h3 { margin: 0 0 4px; font-size: 16px; }
+  .card .meta { color: var(--muted); font-size: 13px; }
+
+  .badge {
+    display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 11.5px; font-weight: 650;
+    background: var(--surface-2); color: var(--muted); white-space: nowrap;
+  }
+  .badge.green { background: var(--accent-soft); color: var(--accent); }
+  .badge.red { background: var(--danger-soft); color: var(--danger); }
+  .badge.amber { background: var(--warn-soft); color: var(--warn); }
+  .badge.blue { background: var(--info-soft); color: var(--info); }
+
+  .grid { display: grid; gap: 12px; }
+  .grid.cols { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+
+  /* Itinerary */
+  .itinerary { display: grid; grid-template-columns: 280px 1fr; gap: 16px; align-items: start; }
+  .day-list { display: grid; gap: 8px; max-height: 75vh; overflow-y: auto; padding-right: 2px; }
+  .day-card {
+    text-align: left; width: 100%; border: 1px solid var(--border); background: var(--surface);
+    border-radius: 12px; padding: 10px 12px; cursor: pointer; display: grid; gap: 2px;
+  }
+  .day-card.active { border-color: var(--accent); outline: 2px solid var(--accent-soft); }
+  .day-card .d-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 650; font-size: 13.5px; }
+  .day-card .d-city { color: var(--muted); font-size: 12.5px; display: flex; justify-content: space-between; gap: 8px; }
+  .day-detail { display: grid; gap: 12px; }
+  .day-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; }
+  .day-head h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
+  .day-note { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; }
+
+  .act { display: grid; grid-template-columns: 24px 52px 10px 1fr auto; gap: 10px; padding: 10px 4px; align-items: baseline; }
+  .act + .act { border-top: 1px solid var(--border); }
+  .act .time { font-variant-numeric: tabular-nums; font-weight: 650; font-size: 13px; color: var(--muted); }
+  .act .dot { width: 9px; height: 9px; border-radius: 50%; position: relative; top: 0; }
+  .act .a-title { font-weight: 600; font-size: 14.5px; }
+  .act .a-sub { color: var(--muted); font-size: 13px; margin-top: 1px; }
+  .act .cost { font-variant-numeric: tabular-nums; font-size: 13.5px; white-space: nowrap; }
+
+  .list-row { display: flex; gap: 12px; align-items: flex-start; padding: 12px 4px; }
+  .list-row + .list-row { border-top: 1px solid var(--border); }
+  .list-row .grow { flex: 1; min-width: 0; }
+  .list-row .cost { font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 14px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .chip {
+    border: 1px solid var(--border); background: var(--surface); border-radius: 999px;
+    padding: 5px 12px; cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--muted);
+  }
+  .chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+  select.status {
+    border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2);
+    padding: 4px 6px; font-size: 12.5px; cursor: pointer;
+  }
+  input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; margin-top: 2px; }
+
+  /* Budget */
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .stat .label { color: var(--muted); font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .stat .value { font-size: 22px; font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .stat .sub { color: var(--muted); font-size: 12.5px; }
+  .progress { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-top: 8px; }
+  .progress > div { height: 100%; background: var(--accent); border-radius: 999px; }
+  .progress.over > div { background: var(--danger); }
+  .b-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 2px; font-size: 14px; }
+  .b-row + .b-row { border-top: 1px solid var(--border); }
+  .b-row.total { font-weight: 700; }
+  .b-row.muted { color: var(--muted); font-size: 13px; font-weight: 400; }
+  .bar-row { display: grid; grid-template-columns: 110px 1fr auto; gap: 10px; align-items: center; padding: 5px 0; font-size: 13px; }
+  .bar-row .bar { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+  .bar-row .bar > div { height: 100%; border-radius: 999px; }
+  .bar-row .num { font-variant-numeric: tabular-nums; color: var(--muted); }
+
+  .empty { color: var(--muted); text-align: center; padding: 40px 10px; font-size: 14px; }
+  .footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 40px; }
+  .linklike { background: none; border: none; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 12px; padding: 0; }
+  .strike { text-decoration: line-through; opacity: .55; }
+
+  @media (max-width: 760px) {
+    .itinerary { grid-template-columns: 1fr; }
+    .day-list {
+      display: flex; gap: 8px; overflow-x: auto; max-height: none; padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .day-list::-webkit-scrollbar { display: none; }
+    .day-card { min-width: 168px; }
+    .app-header h1 { font-size: 22px; }
+  }
+</style>
+<style>button[data-action="export"],.footer{display:none!important}</style></head>
+<body>
+<div class="shell" id="app"></div>
+
+<!-- DATA: the app reads window.TRIP_DATA. Default: external file next to this one. -->
+<script>window.TRIP_DATA = {
+  "schemaVersion": "o-roteiro/v1",
+  "trip": {
+    "id": "brasilia-final-gremio-2026",
+    "title": "Brasília — Final da Copa do Brasil",
+    "destination": "Brasília, DF",
+    "locale": "pt-BR",
+    "currency": "BRL",
+    "contingencyPercent": 10,
+    "includeShoppingInBudget": false,
+    "travelers": {
+      "adults": 2,
+      "children": 0,
+      "notes": "Você e sua irmã (33 anos)."
+    },
+    "updatedAt": "2026-12-03",
+    "notes": "Custos para 2 pessoas. Base no Núcleo Bandeirante, a ~5 km do aeroporto — tudo no Plano Piloto é de Uber/99 (15–25 min). Dezembro é época de chuva no fim da tarde. Voos e hospedagem já pagos."
+  },
+  "strings": {
+    "tabs": {
+      "itinerary": "Roteiro",
+      "places": "Lugares",
+      "hotels": "Hotéis",
+      "shopping": "Compras",
+      "budget": "Orçamento",
+      "tips": "Dicas"
+    },
+    "pace": {
+      "relaxed": "Leve",
+      "moderate": "Moderado",
+      "intense": "Intenso"
+    },
+    "category": {
+      "transport": "Transporte",
+      "attraction": "Atração",
+      "food": "Alimentação",
+      "shopping": "Compras",
+      "lodging": "Hospedagem",
+      "family": "Família",
+      "free": "Tempo livre",
+      "other": "Outros"
+    },
+    "placeType": {
+      "attraction": "Atração",
+      "restaurant": "Restaurante",
+      "shopping": "Compras",
+      "transport": "Transporte",
+      "hotel": "Hotel",
+      "other": "Outros"
+    },
+    "status": {
+      "todo": "A confirmar",
+      "booked": "Reservado",
+      "paid": "Pago",
+      "done": "Concluído"
+    },
+    "reservation": {
+      "none": "Sem reserva",
+      "buy-ahead": "Comprar antes",
+      "reserve": "Reservar",
+      "confirm": "Confirmar"
+    },
+    "priority": {
+      "high": "Alta",
+      "medium": "Média",
+      "low": "Baixa"
+    },
+    "impact": {
+      "high": "Impacto alto",
+      "medium": "Impacto médio",
+      "low": "Impacto baixo"
+    },
+    "labels": {
+      "days": "dias",
+      "day": "Dia",
+      "base": "Base",
+      "export": "Exportar dados",
+      "map": "Mapa",
+      "website": "Site",
+      "bestTime": "Melhor horário",
+      "nights": "noites",
+      "checkIn": "Check-in",
+      "checkOut": "Check-out",
+      "confirmation": "Confirmação",
+      "all": "Todos",
+      "needsAction": "Precisa de ação",
+      "dayTotal": "Total do dia",
+      "linkedPlaces": "Lugares deste dia",
+      "linkedTips": "Dicas para este dia",
+      "projected": "Total projetado",
+      "target": "Orçamento alvo",
+      "remaining": "Abaixo do orçamento em",
+      "overBy": "Acima do orçamento em",
+      "inHomeCurrency": "Na sua moeda",
+      "stressedRate": "no câmbio pessimista",
+      "breakdown": "Para onde vai o dinheiro",
+      "activitiesExLodging": "Atividades (sem hospedagem)",
+      "shoppingIncluded": "Compras",
+      "shoppingExcluded": "Compras (fora do orçamento)",
+      "contingency": "Margem de segurança",
+      "byCategory": "Roteiro por categoria",
+      "exchangeRate": "Câmbio",
+      "hotelsPaid": "Pago",
+      "hotelsPending": "Pendente",
+      "open": "Em aberto",
+      "doneList": "Concluído",
+      "total": "Total",
+      "perTraveler": "viajantes",
+      "adults": "adultos",
+      "children": "crianças",
+      "noData": "trip-data.js não encontrado ou inválido. Crie o arquivo ao lado do index.html — veja a skill O Roteiro.",
+      "emptyList": "Nada por aqui ainda. Peça ao seu agente para adicionar itens ao trip-data.js.",
+      "exportHint": "Baixa o trip-data.js com suas marcações e status aplicados. Substitua o arquivo antigo por ele.",
+      "items": "itens",
+      "unscheduled": "flexível",
+      "today": "Hoje",
+      "now": "agora",
+      "countdown": "Faltam {n} dias para a viagem",
+      "clearLocal": "Limpar minhas marcações",
+      "clearLocalConfirm": "Descartar todas as marcações e status salvos neste navegador?",
+      "exported": "Arquivo baixado. Substitua o trip-data.js antigo por ele — ou envie para o seu agente de IA.",
+      "referenceOnly": "estimativa — fora do orçamento",
+      "placesEstimates": "Estimativas de lugares (referência, não somadas)",
+      "preTrip": "Pré-viagem",
+      "grandTotal": "Total geral (viagem + pré-viagem)",
+      "hotelsBudget": "Hotéis (reservas)",
+      "lodgingExtra": "Outras hospedagens no roteiro",
+      "dataNotes": "avisos nos dados",
+      "noConvert": "sem conversão de moeda — veja os avisos nos dados",
+      "staleDropped": "Algumas marcações locais estavam desatualizadas e foram substituídas pelos dados mais novos do arquivo."
+    }
+  },
+  "days": [
+    {
+      "id": "dia-2026-12-04",
+      "date": "2026-12-04",
+      "city": "Brasília",
+      "base": "Núcleo Bandeirante (Airbnb)",
+      "pace": "moderate",
+      "highlight": "Chegada 07:40, Esplanada com visita ao Congresso e samba na ARUC",
+      "notes": "Previsão: 20–30 °C, 45% de chuva (garoa, mais provável no fim da tarde) — leve guarda-chuva. Manhã de descanso no Airbnb (o casal já estará lá), tarde no Eixo Monumental.",
+      "activities": [
+        {
+          "id": "a-voo-ida",
+          "time": "07:40",
+          "title": "Chegada em Brasília (GOL, FLN→BSB)",
+          "category": "transport",
+          "cost": 0,
+          "note": "Voo já pago (pré-viagem)",
+          "mapQuery": "Aeroporto Internacional de Brasília"
+        },
+        {
+          "id": "a-uber-airbnb",
+          "time": "08:15",
+          "title": "Uber até o Airbnb",
+          "category": "transport",
+          "cost": 25,
+          "note": "~5 km. Estimativa",
+          "mapQuery": "Núcleo Bandeirante Brasília"
+        },
+        {
+          "id": "a-descanso-quinta",
+          "time": "09:00",
+          "title": "Café na padaria do bairro e descanso",
+          "category": "free",
+          "cost": 60,
+          "note": "Acordaram de madrugada — durmam um pouco. O casal já estará no Airbnb. Estimativa para 2"
+        },
+        {
+          "id": "a-almoco-quinta",
+          "time": "12:30",
+          "title": "Almoço",
+          "category": "food",
+          "cost": 120,
+          "note": "Estimativa para 2"
+        },
+        {
+          "id": "a-catedral",
+          "time": "15:00",
+          "title": "Catedral de Brasília",
+          "category": "attraction",
+          "cost": 0,
+          "note": "Os vitrais por dentro valem muito",
+          "mapQuery": "Catedral Metropolitana de Brasília",
+          "address": "Esplanada dos Ministérios, Lote 12, Brasília"
+        },
+        {
+          "id": "a-esplanada-congresso",
+          "time": "16:00",
+          "title": "Visita guiada ao Congresso Nacional — CONFIRMADA 16h",
+          "category": "attraction",
+          "cost": 0,
+          "note": "Agendamento confirmado. Chegar 15h40 pela rampa principal com documento com foto e o QR code. ~50 min (até ~16h50). Dia útil: nada de bermuda, short, regata ou chinelo",
+          "mapQuery": "Congresso Nacional Brasília",
+          "address": "Praça dos Três Poderes, Palácio do Congresso Nacional (entrada pela rampa)"
+        },
+        {
+          "id": "a-tres-poderes",
+          "time": "17:00",
+          "title": "Praça dos Três Poderes + Itamaraty",
+          "category": "attraction",
+          "cost": 0,
+          "mapQuery": "Praça dos Três Poderes",
+          "note": "Ao lado do Congresso; Planalto, STF e Itamaraty por fora"
+        },
+        {
+          "id": "a-uber-ermida",
+          "time": "17:45",
+          "title": "Uber até a Ermida Dom Bosco",
+          "category": "transport",
+          "cost": 30,
+          "note": "~20 min. Estimativa",
+          "mapQuery": "Ermida Dom Bosco Brasília"
+        },
+        {
+          "id": "a-ermida",
+          "time": "18:05",
+          "title": "Pôr do sol na Ermida Dom Bosco",
+          "category": "attraction",
+          "cost": 0,
+          "note": "Pôr do sol por volta das 18h30, de frente pro Lago Paranoá",
+          "mapQuery": "Ermida Dom Bosco Brasília"
+        },
+        {
+          "id": "a-beirute",
+          "time": "19:30",
+          "title": "Barzinho: Beirute (Asa Sul)",
+          "category": "food",
+          "cost": 120,
+          "note": "Clássico de Brasília, chope e petiscos árabes. Estimativa para 2",
+          "mapQuery": "Bar Beirute 109 Sul Brasília"
+        },
+        {
+          "id": "a-jeito-carioca",
+          "time": "21:00",
+          "title": "Roda de samba e pagode — Jeito Carioca (ARUC)",
+          "category": "other",
+          "cost": 100,
+          "note": "Samba toda sexta. Entrada + bebida, estimativa para 2. Confirmar atração no Instagram",
+          "mapQuery": "Complexo Kiosque Jeito Carioca ARUC",
+          "address": "SRES Área Especial 8, Cruzeiro Velho, Brasília"
+        }
+      ]
+    },
+    {
+      "id": "dia-2026-12-05",
+      "date": "2026-12-05",
+      "city": "Brasília",
+      "base": "Núcleo Bandeirante (Airbnb)",
+      "pace": "moderate",
+      "highlight": "Feijoada com samba e Sorriso Maroto em roda 360º",
+      "notes": "Previsão: 20–28 °C, 45% de chuva (garoa) — capa de chuva na bolsa para o show ao ar livre. O dia gira em torno do pagode. Saia da feijoada por volta das 15h para chegar ao Na Praia antes do show (18h).",
+      "activities": [
+        {
+          "id": "a-cafe-sabado",
+          "time": "09:30",
+          "title": "Café sem pressa",
+          "category": "free",
+          "cost": 0
+        },
+        {
+          "id": "a-torre-tv",
+          "time": "10:00",
+          "title": "Mirante da Torre de TV",
+          "category": "attraction",
+          "cost": 0,
+          "mapQuery": "Torre de TV Brasília",
+          "note": "Mirante + feira no mesmo lugar"
+        },
+        {
+          "id": "a-feira-torre",
+          "time": "10:30",
+          "title": "Feira da Torre de TV",
+          "category": "shopping",
+          "cost": 0,
+          "note": "Artesanato e comida de feira",
+          "mapQuery": "Feira da Torre de TV Brasília"
+        },
+        {
+          "id": "a-feijoada-choro",
+          "time": "12:00",
+          "title": "Feijoada com Samba — Clube do Choro",
+          "category": "food",
+          "cost": 150,
+          "note": "Buffet R$ 59,90 + couvert R$ 15 por pessoa (preços de 2026). Samba a partir das 13h",
+          "mapQuery": "Clube do Choro de Brasília",
+          "address": "SDC Bloco G, Eixo Monumental, Brasília"
+        },
+        {
+          "id": "a-sorriso-maroto",
+          "time": "16:00",
+          "title": "Sorriso Maroto — Eu Gosto no Pagode",
+          "category": "other",
+          "cost": 220,
+          "note": "Portões 15h, show 18h, palco 360º. Ingresso a partir de R$ 110 por pessoa (Arena). 18+",
+          "mapQuery": "Na Praia Parque Brasília",
+          "address": "Setor de Clubes Sul, Trecho 2, Brasília"
+        },
+        {
+          "id": "a-esticada-sabado",
+          "time": "23:00",
+          "title": "Esticada (opcional): Deboche! Bar",
+          "category": "other",
+          "cost": 0,
+          "note": "Pagode ao vivo e público jovem na 201 Norte. Só se sobrar gás — domingo é dia de final",
+          "mapQuery": "Deboche Bar 201 Norte Brasília",
+          "address": "CLN 201, Asa Norte, Brasília"
+        }
+      ]
+    },
+    {
+      "id": "dia-2026-12-06",
+      "date": "2026-12-06",
+      "city": "Brasília",
+      "base": "Núcleo Bandeirante (Airbnb)",
+      "pace": "relaxed",
+      "highlight": "FINAL: Grêmio x Palmeiras às 16h e voo de volta 23:20",
+      "notes": "Previsão: 20–28 °C, 15% de chuva — tempo firme para a final. Checkout só dia 07, então as malas ficam no Airbnb. Depois do jogo: Airbnb, malas e aeroporto (pertinho). Se tiver pênaltis, o jogo vai até ~18h30 — ainda sobra folga.",
+      "activities": [
+        {
+          "id": "a-almoco-domingo",
+          "time": "11:30",
+          "title": "Almoço reforçado",
+          "category": "food",
+          "cost": 150,
+          "note": "Estimativa para 2"
+        },
+        {
+          "id": "a-ida-estadio",
+          "time": "13:00",
+          "title": "Ida para o Mané Garrincha",
+          "category": "transport",
+          "cost": 40,
+          "note": "Uber/99 — com trânsito de final, saia cedo. Estimativa",
+          "mapQuery": "Arena BRB Mané Garrincha"
+        },
+        {
+          "id": "a-final",
+          "time": "16:00",
+          "title": "Grêmio x Palmeiras — Final da Copa do Brasil",
+          "category": "attraction",
+          "cost": 0,
+          "note": "Ingressos já comprados",
+          "mapQuery": "Arena BRB Mané Garrincha",
+          "address": "SRPN, Eixo Monumental, Brasília"
+        },
+        {
+          "id": "a-volta-estadio",
+          "time": "19:00",
+          "title": "Volta do estádio para o Airbnb",
+          "category": "transport",
+          "cost": 40,
+          "note": "Preço dinâmico alto na saída — dá para caminhar até o Eixo e pedir de lá. Estimativa"
+        },
+        {
+          "id": "a-jantar-domingo",
+          "time": "20:00",
+          "title": "Jantar rápido perto do Airbnb",
+          "category": "food",
+          "cost": 100,
+          "note": "Estimativa para 2"
+        },
+        {
+          "id": "a-uber-aeroporto",
+          "time": "21:15",
+          "title": "Uber para o aeroporto",
+          "category": "transport",
+          "cost": 25,
+          "note": "~5 km. Estimativa",
+          "mapQuery": "Aeroporto Internacional de Brasília"
+        },
+        {
+          "id": "a-voo-volta",
+          "time": "23:20",
+          "title": "Voo de volta BSB→POA (GOL)",
+          "category": "transport",
+          "cost": 0,
+          "note": "Chega 02:00 em Porto Alegre. Voo já pago"
+        }
+      ]
+    }
+  ],
+  "hotels": [
+    {
+      "id": "hotel-brasilia",
+      "name": "Airbnb — Apartamento 01 (2 quartos)",
+      "city": "Brasília",
+      "checkIn": "2026-12-04",
+      "checkOut": "2026-12-07",
+      "status": "paid",
+      "cost": 0,
+      "notes": "Reserva de 03 a 07/12 — o casal chega um dia antes e já estará lá. Anfitrião Júnior (Superhost). 2 quartos, 1 banheiro, estacionamento grátis. Não fornece sal, óleo e pimenta. Checkout dia 07: malas ficam lá no domingo.",
+      "address": "Núcleo Bandeirante, Brasília - DF",
+      "mapQuery": "Núcleo Bandeirante Brasília"
+    }
+  ],
+  "places": [
+    {
+      "id": "p-sorriso",
+      "dayId": "dia-2026-12-05",
+      "name": "Sorriso Maroto — ingressos",
+      "city": "Brasília",
+      "type": "attraction",
+      "area": "Setor de Clubes Sul",
+      "address": "Setor de Clubes Sul, Trecho 2",
+      "mapQuery": "Na Praia Parque Brasília",
+      "website": "https://www.ingresse.com/sorriso-eu-gosto-no-pagode-brasilia/",
+      "bestTime": "Chegar ~16h",
+      "cost": 220,
+      "reservation": "buy-ahead",
+      "reservationStatus": "todo",
+      "notes": "Ingresse: setores Arena Pagode e Open Bar. Classificação 18 anos."
+    },
+    {
+      "id": "p-clube-choro",
+      "dayId": "dia-2026-12-05",
+      "name": "Feijoada com Samba — Clube do Choro",
+      "city": "Brasília",
+      "type": "restaurant",
+      "area": "Eixo Monumental",
+      "address": "SDC Bloco G",
+      "mapQuery": "Clube do Choro de Brasília",
+      "bestTime": "Chegar 12h",
+      "cost": 150,
+      "reservation": "reserve",
+      "reservationStatus": "todo",
+      "notes": "Recebe ~500 pessoas por sábado — reserve mesa."
+    },
+    {
+      "id": "p-jeito-carioca",
+      "dayId": "dia-2026-12-04",
+      "name": "Complexo Kiosque Jeito Carioca (ARUC)",
+      "city": "Brasília",
+      "type": "other",
+      "area": "Cruzeiro Velho",
+      "address": "SRES Área Especial 8",
+      "mapQuery": "Complexo Kiosque Jeito Carioca ARUC",
+      "bestTime": "A partir das 20h",
+      "cost": 100,
+      "reservation": "confirm",
+      "reservationStatus": "todo",
+      "notes": "Ingressos às vezes pelo Sympla. Confirme a atração da sexta 04/12."
+    },
+    {
+      "id": "p-deboche",
+      "name": "Deboche! Bar",
+      "city": "Brasília",
+      "type": "other",
+      "area": "Asa Norte",
+      "address": "CLN 201",
+      "mapQuery": "Deboche Bar 201 Norte Brasília",
+      "bestTime": "Depois das 22h",
+      "cost": 0,
+      "reservation": "none",
+      "reservationStatus": "todo",
+      "notes": "Pagode ao vivo, área externa, público jovem. Plano B para sexta ou esticada de sábado."
+    },
+    {
+      "id": "p-beirute",
+      "dayId": "dia-2026-12-04",
+      "name": "Beirute",
+      "city": "Brasília",
+      "type": "restaurant",
+      "area": "Asa Sul",
+      "address": "SCLS 109, Asa Sul",
+      "mapQuery": "Bar Beirute 109 Sul Brasília",
+      "bestTime": "Happy hour",
+      "cost": 120,
+      "reservation": "none",
+      "reservationStatus": "todo",
+      "notes": "Bar mais tradicional da cidade, desde 1966."
+    },
+    {
+      "id": "p-final",
+      "dayId": "dia-2026-12-06",
+      "name": "Final Grêmio x Palmeiras",
+      "city": "Brasília",
+      "type": "attraction",
+      "area": "Eixo Monumental",
+      "address": "Arena BRB Mané Garrincha",
+      "mapQuery": "Arena BRB Mané Garrincha",
+      "bestTime": "Chegar 2h antes",
+      "cost": 0,
+      "reservation": "none",
+      "reservationStatus": "paid",
+      "notes": "Ingressos já comprados."
+    },
+    {
+      "id": "p-memorial-jk",
+      "name": "Memorial JK",
+      "city": "Brasília",
+      "type": "attraction",
+      "area": "Eixo Monumental",
+      "mapQuery": "Memorial JK Brasília",
+      "bestTime": "Manhã",
+      "cost": 30,
+      "reservation": "none",
+      "reservationStatus": "todo",
+      "notes": "Opcional — encaixar no sábado de manhã se acordarem cedo."
+    },
+    {
+      "id": "p-congresso",
+      "dayId": "dia-2026-12-04",
+      "name": "Visita guiada ao Congresso Nacional",
+      "city": "Brasília",
+      "type": "attraction",
+      "area": "Praça dos Três Poderes",
+      "address": "Palácio do Congresso Nacional — entrada pela rampa principal",
+      "mapQuery": "Congresso Nacional Brasília",
+      "website": "https://www.congressonacional.leg.br/visite",
+      "bestTime": "Sexta 04/12, 16h — confirmado (chegar 15h40)",
+      "cost": 0,
+      "reservation": "reserve",
+      "reservationStatus": "booked",
+      "notes": "Gratuita, ~50 min. Agendamento online com QR code; documento com foto obrigatório. Dia útil: proibido bermuda, short, regata e chinelo. Passa pelos Salões Negro, Verde e Azul, Túnel do Tempo e plenários da Câmara e do Senado."
+    }
+  ],
+  "shopping": [
+    {
+      "id": "c-capa-chuva",
+      "title": "Capa de chuva para o estádio",
+      "city": "Brasília",
+      "category": "jogo",
+      "priority": "high",
+      "cost": 20,
+      "done": false,
+      "notes": "45% de chuva na sexta e no sábado; serve também no show do Sorriso. Guarda-chuva geralmente não entra no estádio."
+    },
+    {
+      "id": "c-tempero",
+      "title": "Sal, óleo e pimenta para o Airbnb",
+      "city": "Brasília",
+      "category": "mercado",
+      "priority": "low",
+      "cost": 20,
+      "done": false,
+      "notes": "O anfitrião não fornece."
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "s-agendar-congresso",
+      "dayId": "dia-2026-12-04",
+      "title": "Visita ao Congresso agendada",
+      "category": "reserva",
+      "impact": "high",
+      "done": true,
+      "notes": "Confirmada para sexta 04/12 às 16h. Guarde o QR code e vão de calça e tênis."
+    },
+    {
+      "id": "s-ingresso-sorriso",
+      "dayId": "dia-2026-12-05",
+      "title": "Comprar os ingressos do Sorriso Maroto já",
+      "category": "reserva",
+      "impact": "high",
+      "done": false,
+      "notes": "Show é sábado; setores podem esgotar. Open Bar compensa se forem beber bastante."
+    },
+    {
+      "id": "s-reserva-choro",
+      "dayId": "dia-2026-12-05",
+      "title": "Reservar a feijoada do Clube do Choro",
+      "category": "reserva",
+      "impact": "medium",
+      "done": false,
+      "notes": ""
+    },
+    {
+      "id": "s-pernas-sexta",
+      "dayId": "dia-2026-12-04",
+      "title": "Não pular o cochilo de sexta",
+      "category": "ritmo",
+      "impact": "low",
+      "done": false,
+      "notes": "Chegada de madrugada + duas noites de samba + final no domingo."
+    },
+    {
+      "id": "s-bagagem-light",
+      "title": "Tarifa Light: só bagagem de mão",
+      "category": "logística",
+      "impact": "medium",
+      "done": false,
+      "notes": "Na volta, sem espaço para compras grandes."
+    },
+    {
+      "id": "s-cartao",
+      "title": "Proteger o cartão usado na compra",
+      "category": "segurança",
+      "impact": "high",
+      "done": false,
+      "notes": "O print da compra mostrava número, validade e CVV. Se ele foi compartilhado, peça um cartão novo ao banco."
+    }
+  ],
+  "preTrip": [
+    {
+      "id": "pv-voos-gol",
+      "title": "Voos GOL FLN→BSB (04/12) e BSB→POA (06/12), 2 adultos",
+      "cost": 3780.68,
+      "currency": "BRL",
+      "paid": true,
+      "notes": "Tarifa Light (sem bagagem despachada). Inclui R$ 183,08 de taxa de embarque."
+    },
+    {
+      "id": "pv-ingressos-final",
+      "title": "Ingressos da final",
+      "cost": 0,
+      "currency": "BRL",
+      "paid": true,
+      "notes": "Já comprados — valor não informado."
+    }
+  ]
+};</script>
+<!-- Single-file mode (chat-only agents): DELETE the script line above and inline the data here instead:
+<script>window.TRIP_DATA = { ... }</script>
+-->
+<script>
+"use strict";
+
+/* ============================================================
+   DEFAULT_STRINGS — every user-facing label, in English.
+   Agents: NEVER edit this file. To localize the app, put a
+   partial override in trip-data.js under TRIP_DATA.strings,
+   mirroring these keys (string values only). Example:
+     strings: { tabs: { itinerary: "Roteiro" }, labels: { today: "Hoje" } }
+   ============================================================ */
+const DEFAULT_STRINGS = {
+  tabs: { itinerary: "Itinerary", places: "Places", hotels: "Hotels", shopping: "Shopping", budget: "Budget", tips: "Tips" },
+  pace: { relaxed: "Relaxed", moderate: "Moderate", intense: "Intense" },
+  category: { transport: "Transport", attraction: "Attraction", food: "Food", shopping: "Shopping", lodging: "Lodging", family: "Family", free: "Free time", other: "Other" },
+  placeType: { attraction: "Attraction", restaurant: "Restaurant", shopping: "Shopping", transport: "Transport", hotel: "Hotel", other: "Other" },
+  status: { todo: "To confirm", booked: "Booked", paid: "Paid", done: "Done" },
+  reservation: { none: "No reservation needed", "buy-ahead": "Buy ahead", reserve: "Reserve", confirm: "Confirm" },
+  priority: { high: "High", medium: "Medium", low: "Low" },
+  impact: { high: "High impact", medium: "Medium impact", low: "Low impact" },
+  labels: {
+    days: "days",
+    day: "Day",
+    base: "Base",
+    export: "Export data",
+    map: "Map",
+    website: "Website",
+    bestTime: "Best time",
+    nights: "nights",
+    checkIn: "Check-in",
+    checkOut: "Check-out",
+    confirmation: "Confirmation",
+    all: "All",
+    needsAction: "Needs action",
+    dayTotal: "Day total",
+    linkedPlaces: "Places for this day",
+    linkedTips: "Tips for this day",
+    projected: "Projected total",
+    target: "Target budget",
+    remaining: "Under budget by",
+    overBy: "Over budget by",
+    inHomeCurrency: "In home currency",
+    stressedRate: "at the pessimistic rate",
+    breakdown: "Where the money goes",
+    activitiesExLodging: "Activities (excl. lodging)",
+    hotelsBudget: "Hotels (bookings)",
+    lodgingExtra: "Other lodging in the itinerary",
+    shoppingIncluded: "Shopping",
+    shoppingExcluded: "Shopping (not counted in budget)",
+    contingency: "Contingency",
+    byCategory: "Itinerary by category",
+    exchangeRate: "Exchange rate",
+    hotelsPaid: "Paid",
+    hotelsPending: "Pending",
+    open: "Open",
+    doneList: "Done",
+    total: "Total",
+    perTraveler: "travelers",
+    adults: "adults",
+    children: "children",
+    noData: "trip-data.js not found or invalid. Create it next to index.html — see the O Roteiro skill.",
+    emptyList: "Nothing here yet. Ask your agent to add items to trip-data.js.",
+    exportHint: "Downloads trip-data.js with your checkboxes and statuses merged in. Replace the old file with it.",
+    items: "items",
+    unscheduled: "flexible",
+    today: "Today",
+    now: "now",
+    countdown: "{n} days to go",
+    clearLocal: "Reset my check-offs",
+    clearLocalConfirm: "Discard all check-offs and statuses saved in this browser?",
+    exported: "File downloaded. Replace the old trip-data.js with it — or send it to your AI agent.",
+    referenceOnly: "estimate — not in budget",
+    placesEstimates: "Places estimates (reference, not counted)",
+    preTrip: "Pre-trip (flights, insurance, visas)",
+    grandTotal: "Grand total (trip + pre-trip)",
+    dataNotes: "data notes",
+    noConvert: "currency conversion missing — see data notes",
+    staleDropped: "Some local check-offs were outdated and were replaced by fresher data from the file."
+  }
+};
+
+/* ============================================================ */
+
+const STR_UNKNOWN = []; /* strings-override keys that matched nothing (typos) — surfaced in data notes */
+function deepMerge(base, over, path) {
+  const out = {};
+  const ov = over && typeof over === "object" && !Array.isArray(over) ? over : {};
+  for (const k of Object.keys(base)) {
+    const b = base[k], o = ov[k];
+    out[k] = typeof b === "string" ? (typeof o === "string" ? o : b) : deepMerge(b, o, (path ? path + "." : "") + k);
+  }
+  for (const k of Object.keys(ov)) if (!(k in base)) STR_UNKNOWN.push((path ? path + "." : "") + k);
+  return out;
+}
+
+const D = window.TRIP_DATA;
+const STR = deepMerge(DEFAULT_STRINGS, (D && D.strings) || {});
+const app = document.getElementById("app");
+
+const CAT_COLORS = {
+  transport: "#5b8db8", attraction: "#0f8a6d", food: "#c07a3a", shopping: "#a35fa3",
+  lodging: "#7a6ec9", family: "#d0608a", free: "#8a9a5b", other: "#8b877e"
+};
+const PACE_BADGE = { relaxed: "green", moderate: "amber", intense: "red" };
+const RESERVATION_BADGE = { none: "", "buy-ahead": "red", reserve: "amber", confirm: "blue" };
+
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+if (!D || !Array.isArray(D.days) || !D.trip) {
+  app.innerHTML = '<div class="empty" style="padding-top:80px">' + esc(STR.labels.noData) + "</div>";
+} else {
+  main();
+}
+
+function main() {
+  const T = D.trip;
+  let locale = T.locale || "en-US";
+  try { new Intl.DateTimeFormat(locale); } catch { locale = "en-US"; }
+  document.title = T.title || "O Roteiro";
+  document.documentElement.lang = locale.split("-")[0];
+
+  const _now = new Date();
+  const todayStr = _now.getFullYear() + "-" + String(_now.getMonth() + 1).padStart(2, "0") + "-" + String(_now.getDate()).padStart(2, "0");
+
+  const storageKey = "o-roteiro:" + (T.id || "trip");
+
+  /* ---------- collections ---------- */
+  const hotels = () => (D.hotels || []);
+  const places = () => (D.places || []);
+  const shopping = () => (D.shopping || []);
+  const suggestions = () => (D.suggestions || []);
+  const preTrip = () => (D.preTrip || []);
+
+  /* Defensive ordering: the contract asks for sorted days/activities, but the app
+     must not misbehave when an agent inserts entries out of order. Sorting is
+     stable, and Export re-emits the corrected order. */
+  D.days.sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
+  D.days.forEach(d => Array.isArray(d.activities) && d.activities.sort((a, b) => String(a.time || "99:99").localeCompare(String(b.time || "99:99"))));
+
+  function findActivity(id) {
+    for (const d of D.days) for (const a of (d.activities || [])) if (a.id === id) return a;
+    return null;
+  }
+
+  /* ---------- overlay v2: { v, base } + reconciliation ----------
+     base = the value the file had when the traveler marked it.
+     An entry only stands while the file still matches base; if the
+     agent changed the field (or the item is gone), the file wins. */
+  function loadOverlay() {
+    const empty = { shoppingDone: {}, suggestionDone: {}, activityDone: {}, placeStatus: {}, hotelStatus: {} };
+    try {
+      const raw = localStorage.getItem(storageKey);
+      const o = raw ? JSON.parse(raw) : {};
+      for (const cat of Object.keys(empty)) {
+        const src = o[cat];
+        if (src && typeof src === "object") empty[cat] = src;
+      }
+      return empty;
+    } catch { return empty; }
+  }
+  function saveOverlay() {
+    try { localStorage.setItem(storageKey, JSON.stringify(state.overlay)); } catch { /* private mode etc. */ }
+  }
+  function fileValue(cat, id) {
+    if (cat === "shoppingDone") { const it = shopping().find(x => x.id === id); return it ? !!it.done : undefined; }
+    if (cat === "suggestionDone") { const it = suggestions().find(x => x.id === id); return it ? !!it.done : undefined; }
+    if (cat === "activityDone") { const a = findActivity(id); return a ? !!a.done : undefined; }
+    if (cat === "placeStatus") { const p = places().find(x => x.id === id); return p ? (p.reservationStatus || "todo") : undefined; }
+    if (cat === "hotelStatus") { const h = hotels().find(x => x.id === id); return h ? (h.status || "todo") : undefined; }
+    return undefined;
+  }
+
+  function initialDayId() {
+    if (!D.days.length) return undefined;
+    const exact = D.days.find(d => d.date === todayStr);
+    if (exact) return exact.id;
+    const past = D.days.filter(d => (d.date || "") <= todayStr);
+    return past.length ? past[past.length - 1].id : D.days[0].id;
+  }
+
+  const state = {
+    tab: "itinerary",
+    selectedDayId: initialDayId(),
+    placeType: "all",
+    placeOnlyOpen: false,
+    showHome: false,
+    showNotes: false,
+    exportedNotice: false,
+    listOrder: { shopping: null, tips: null },
+    overlay: loadOverlay()
+  };
+
+  let staleDropped = 0;
+  for (const cat of Object.keys(state.overlay)) {
+    for (const id of Object.keys(state.overlay[cat])) {
+      const entry = state.overlay[cat][id];
+      const fv = fileValue(cat, id);
+      if (!entry || typeof entry !== "object" || !("v" in entry) || fv === undefined || fv !== entry.base) {
+        delete state.overlay[cat][id];
+        staleDropped++;
+      }
+    }
+  }
+  if (staleDropped) saveOverlay();
+
+  function setMark(cat, id, v) {
+    state.overlay[cat][id] = { v, base: fileValue(cat, id) };
+    saveOverlay();
+  }
+
+  /* ---------- effective values (data + overlay) ---------- */
+  const eff = (cat, it, fv) => { const e = state.overlay[cat][it.id]; return e ? e.v : fv; };
+  const shopDone = it => eff("shoppingDone", it, !!it.done);
+  const sugDone = it => eff("suggestionDone", it, !!it.done);
+  const actDone = a => eff("activityDone", a, !!a.done);
+  const placeStatus = p => eff("placeStatus", p, p.reservationStatus || "todo");
+  const hotelStatus = h => eff("hotelStatus", h, h.status || "todo");
+
+  /* ---------- formatting ---------- */
+  function fmtCode(value, code) {
+    if (!code) return Math.round(value).toLocaleString(locale);
+    try {
+      return new Intl.NumberFormat(locale, { style: "currency", currency: code, maximumFractionDigits: Number.isInteger(value) || value >= 100 ? 0 : 2 }).format(value);
+    } catch { return String(code).replace(/[^A-Za-z0-9]/g, "") + " " + Math.round(value).toLocaleString(locale); }
+  }
+  function money(n, opts) {
+    const home = (opts && opts.forceHome) || (state.showHome && !(opts && opts.forceTrip));
+    const useHome = home && T.homeCurrency && typeof T.exchangeRate === "number";
+    return fmtCode(useHome ? n * T.exchangeRate : n, useHome ? T.homeCurrency : T.currency);
+  }
+  function parseDate(s) {
+    const [y, m, d] = String(s || "").split("-").map(Number);
+    return new Date(y || 2000, (m || 1) - 1, d || 1);
+  }
+  const fmtWeekday = new Intl.DateTimeFormat(locale, { weekday: "short" });
+  const fmtDayMonth = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
+  const fmtLong = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" });
+  const dayLabel = d => fmtWeekday.format(parseDate(d.date)) + " · " + fmtDayMonth.format(parseDate(d.date));
+
+  const sum = (arr, f) => arr.reduce((a, x) => a + (Number(f(x)) || 0), 0);
+  const dayCost = d => sum(d.activities || [], a => a.cost);
+  const nights = h => Math.max(Math.round((parseDate(h.checkOut) - parseDate(h.checkIn)) / 864e5), 0);
+
+  function mapLink(q) {
+    if (!q) return "";
+    return '<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' +
+      encodeURIComponent(q) + '">' + esc(STR.labels.map) + "</a>";
+  }
+  const safeUrl = u => /^https?:\/\//i.test(String(u || "")) ? u : "";
+  const telLink = p => p ? ' · <a href="tel:' + esc(String(p).replace(/[^+\d]/g, "")) + '">' + esc(p) + "</a>" : "";
+
+  /* ---------- data notes (in-app contract check) ---------- */
+  function checkData(data) {
+    const notes = [];
+    const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+    const EN = {
+      pace: ["relaxed", "moderate", "intense"],
+      category: ["transport", "attraction", "food", "shopping", "lodging", "family", "free", "other"],
+      type: ["attraction", "restaurant", "shopping", "transport", "hotel", "other"],
+      status: ["todo", "booked", "paid", "done"],
+      reservation: ["none", "buy-ahead", "reserve", "confirm"],
+      level: ["high", "medium", "low"]
+    };
+    const seen = new Set();
+    const track = (id, what) => {
+      if (!id) { notes.push(what + ": missing id"); return; }
+      if (seen.has(id)) notes.push('duplicate id "' + id + '"');
+      seen.add(id);
+    };
+    const dayIds = new Set((data.days || []).map(d => d.id));
+    (data.days || []).forEach(d => {
+      track(d.id, "day");
+      if (!DATE_RE.test(d.date || "")) notes.push((d.id || "day") + ": bad date (expected YYYY-MM-DD)");
+      if (d.pace && !EN.pace.includes(d.pace)) notes.push(d.id + ': unknown pace "' + d.pace + '"');
+      (d.activities || []).forEach(a => {
+        track(a.id, "activity");
+        if (!a.title) notes.push((a.id || "activity") + ": title is missing");
+        if (a.time && !TIME_RE.test(a.time)) notes.push((a.id || "activity") + ": bad time (expected HH:MM)");
+        if (a.category && !EN.category.includes(a.category)) notes.push((a.id || "activity") + ': unknown category "' + a.category + '"');
+        if (a.cost !== undefined && typeof a.cost !== "number") notes.push((a.id || "activity") + ": cost is not a number");
+      });
+    });
+    (data.hotels || []).forEach(h => {
+      track(h.id, "hotel");
+      if (!DATE_RE.test(h.checkIn || "") || !DATE_RE.test(h.checkOut || "")) notes.push((h.id || "hotel") + ": bad check-in/check-out date");
+      if (h.status && !EN.status.includes(h.status)) notes.push(h.id + ': unknown status "' + h.status + '"');
+    });
+    (data.places || []).forEach(p => {
+      track(p.id, "place");
+      if (p.cost !== undefined && typeof p.cost !== "number") notes.push((p.id || "place") + ": cost is not a number");
+      if (p.dayId && !dayIds.has(p.dayId)) notes.push(p.id + ': dayId "' + p.dayId + '" does not match any day');
+      if (p.type && !EN.type.includes(p.type)) notes.push(p.id + ': unknown type "' + p.type + '"');
+      if (p.reservation && !EN.reservation.includes(p.reservation)) notes.push(p.id + ': unknown reservation "' + p.reservation + '"');
+      if (p.reservationStatus && !EN.status.includes(p.reservationStatus)) notes.push(p.id + ': unknown reservationStatus "' + p.reservationStatus + '"');
+    });
+    (data.shopping || []).forEach(s => {
+      track(s.id, "shopping item");
+      if (s.cost !== undefined && typeof s.cost !== "number") notes.push((s.id || "shopping item") + ": cost is not a number");
+      if (s.priority && !EN.level.includes(s.priority)) notes.push(s.id + ': unknown priority "' + s.priority + '"');
+    });
+    (data.suggestions || []).forEach(s => {
+      track(s.id, "suggestion");
+      if (s.dayId && !dayIds.has(s.dayId)) notes.push(s.id + ': dayId "' + s.dayId + '" does not match any day');
+      if (s.impact && !EN.level.includes(s.impact)) notes.push(s.id + ': unknown impact "' + s.impact + '"');
+    });
+    (data.preTrip || []).forEach(it => {
+      track(it.id, "preTrip item");
+      if (!it.title) notes.push((it.id || "preTrip item") + ": title is missing");
+      if (typeof it.cost !== "number") notes.push((it.id || "preTrip item") + ": cost is not a number");
+      if (it.currency && it.currency !== data.trip.currency && it.currency !== data.trip.homeCurrency)
+        notes.push((it.id || "preTrip item") + ': currency "' + it.currency + '" is neither the trip nor the home currency');
+    });
+    const tr = data.trip;
+    if (!tr.id) notes.push("trip.id is missing");
+    if (!tr.title) notes.push("trip.title is missing");
+    if (!/^[A-Z]{3}$/.test(tr.currency || "")) notes.push("trip.currency must be a 3-letter ISO code (e.g. \"JPY\")");
+    if (tr.homeCurrency && !/^[A-Z]{3}$/.test(tr.homeCurrency)) notes.push("trip.homeCurrency must be a 3-letter ISO code");
+    for (const f of ["exchangeRate", "exchangeStressPercent", "targetBudget", "contingencyPercent"])
+      if (tr[f] !== undefined && typeof tr[f] !== "number") notes.push("trip." + f + " is not a number");
+    if (tr.homeCurrency && typeof tr.exchangeRate !== "number")
+      notes.push("trip.homeCurrency is set but trip.exchangeRate is missing — home-currency totals unavailable");
+    /* Inversion heuristic (order-of-magnitude only; same table as validate.mjs). */
+    const UNITS_PER_USD = { USD: 1, EUR: 0.92, GBP: 0.78, CHF: 0.88, JPY: 150, KRW: 1350, CNY: 7.2, TWD: 32, HKD: 7.8, SGD: 1.34, THB: 35, VND: 25000, IDR: 16000, MYR: 4.4, PHP: 57, INR: 84, AUD: 1.5, NZD: 1.65, CAD: 1.38, BRL: 5.4, ARS: 1000, CLP: 950, COP: 4300, PEN: 3.8, MXN: 18, ZAR: 18, TRY: 34, EGP: 49, AED: 3.67, SAR: 3.75, ILS: 3.7, NOK: 10.7, SEK: 10.5, DKK: 6.9, PLN: 4, CZK: 23, HUF: 390, RON: 4.6 };
+    if (typeof tr.exchangeRate === "number" && tr.exchangeRate > 0 && UNITS_PER_USD[tr.currency] && UNITS_PER_USD[tr.homeCurrency]) {
+      const expected = UNITS_PER_USD[tr.homeCurrency] / UNITS_PER_USD[tr.currency];
+      const off = tr.exchangeRate / expected;
+      if (off > 8 || off < 1 / 8)
+        notes.push("trip.exchangeRate " + tr.exchangeRate + " looks inverted or wrong: 1 " + tr.currency + " ≈ " + expected.toPrecision(2) + " " + tr.homeCurrency);
+    }
+    (data.hotels || []).forEach(h => {
+      if (typeof h.cost !== "number") notes.push((h.id || "hotel") + ": cost is not a number (counted as 0)");
+      if (h.checkIn && h.checkOut && h.checkOut <= h.checkIn) notes.push((h.id || "hotel") + ": checkOut is not after checkIn");
+      const nm = String(h.name || "").toLowerCase();
+      if (nm) (data.days || []).forEach(d => (d.activities || []).forEach(a => {
+        if (a.category === "lodging" && String(a.title || "").toLowerCase().includes(nm))
+          notes.push('possible double count: hotel "' + h.name + '" also appears as lodging activity "' + a.title + '" — a stay lives in hotels[] OR the itinerary, never both');
+      }));
+    });
+    if (STR_UNKNOWN.length) notes.push("strings: unknown keys ignored (typo?): " + STR_UNKNOWN.join(", "));
+    return notes;
+  }
+  const dataNotes = checkData(D);
+  if (staleDropped) dataNotes.push(STR.labels.staleDropped);
+
+  /* ---------- budget model (see SCHEMA.md) ---------- */
+  function budget() {
+    const activitiesTotal = sum(D.days, dayCost);
+    const lodgingActivities = sum(D.days, d => sum((d.activities || []).filter(a => a.category === "lodging"), a => a.cost));
+    const hotelsTotal = sum(hotels(), h => h.cost);
+    const lodging = hotelsTotal + lodgingActivities; /* a stay lives in hotels[] OR as a lodging activity, never both */
+    const core = activitiesTotal - lodgingActivities + lodging;
+    const shoppingTotal = sum(shopping(), s => s.cost);
+    const included = T.includeShoppingInBudget ? shoppingTotal : 0;
+    const subtotal = core + included;
+    const contingency = Math.round(subtotal * ((T.contingencyPercent || 0) / 100));
+    const projected = subtotal + contingency;
+    const placesEstimates = sum(places(), p => p.cost);
+    /* Pre-trip totals are reported in reportCur (home currency when set). An item
+       only enters the total when it can be converted honestly; one inconvertible
+       item (missing rate, foreign currency) voids the totals instead of lying. */
+    const rate = typeof T.exchangeRate === "number" ? T.exchangeRate : null;
+    const reportCur = T.homeCurrency || T.currency;
+    let preTripTotal = 0, preTripOk = true;
+    for (const it of preTrip()) {
+      const cur = it.currency || T.homeCurrency || T.currency;
+      const v = Number(it.cost) || 0;
+      if (cur === reportCur) preTripTotal += v;
+      else if (cur === T.currency && rate) preTripTotal += v * rate;
+      else preTripOk = false;
+    }
+    const tripInReport = reportCur === T.currency ? projected : (rate ? projected * rate : null);
+    const grandTotal = preTripOk && tripInReport !== null ? tripInReport + preTripTotal : null;
+    return { activitiesTotal, lodgingActivities, hotelsTotal, lodging, core, shoppingTotal, included, subtotal, contingency, projected, placesEstimates, reportCur, preTripTotal, preTripOk, grandTotal };
+  }
+
+  /* ---------- shell ---------- */
+  function render() {
+    const dl0 = app.querySelector(".day-list");
+    const dlLeft = dl0 ? dl0.scrollLeft : 0, dlTop = dl0 ? dl0.scrollTop : 0;
+    const winY = window.scrollY;
+
+    const start = D.days[0], end = D.days[D.days.length - 1];
+    let range = start && end
+      ? fmtDayMonth.format(parseDate(start.date)) + " – " + fmtDayMonth.format(parseDate(end.date)) + " · " + D.days.length + " " + STR.labels.days
+      : "";
+    const tv = T.travelers || {};
+    const travelerBits = [tv.adults ? tv.adults + " " + STR.labels.adults : "", tv.children ? tv.children + " " + STR.labels.children : ""].filter(Boolean).join(", ");
+    let countdownBit = "";
+    if (start && start.date > todayStr) {
+      const n = Math.round((parseDate(start.date) - parseDate(todayStr)) / 864e5);
+      countdownBit = STR.labels.countdown.replace("{n}", n);
+    }
+    const currencyBtn = T.homeCurrency && typeof T.exchangeRate === "number"
+      ? '<button class="btn" data-action="toggle-currency">' + esc(state.showHome ? T.homeCurrency : T.currency) + " ⇄</button>" : "";
+
+    const tabCounts = { itinerary: D.days.length, places: places().length, hotels: hotels().length, shopping: shopping().length, budget: "", tips: suggestions().length };
+    const tabsHtml = Object.keys(STR.tabs).map(k =>
+      '<button class="tab' + (state.tab === k ? " active" : "") + '" data-action="tab" data-tab="' + k + '">' +
+      esc(STR.tabs[k]) + (tabCounts[k] !== "" && tabCounts[k] > 0 ? '<span class="count">' + tabCounts[k] + "</span>" : "") + "</button>"
+    ).join("");
+
+    const noticeHtml = state.exportedNotice ? '<div class="notice">' + esc(STR.labels.exported) + "</div>" : "";
+    const notesHtml = dataNotes.length
+      ? '<button class="notes-banner" data-action="toggle-notes">⚠ ' + dataNotes.length + " " + esc(STR.labels.dataNotes) + (state.showNotes ? " ▴" : " ▾") + "</button>" +
+        (state.showNotes ? '<div class="notes-list">' + dataNotes.map(n => "<div>" + esc(n) + "</div>").join("") + "</div>" : "")
+      : "";
+
+    app.innerHTML =
+      '<header class="app-header"><div><h1>' + esc(T.title) + '</h1><div class="sub">' +
+      esc([T.destination, range, travelerBits, countdownBit].filter(Boolean).join(" · ")) + "</div></div>" +
+      '<div class="header-actions">' + currencyBtn +
+      '<button class="btn primary" data-action="export" title="' + esc(STR.labels.exportHint) + '">' + esc(STR.labels.export) + "</button></div></header>" +
+      noticeHtml +
+      '<nav class="tabs">' + tabsHtml + "</nav>" +
+      notesHtml +
+      '<main class="view">' + VIEW[state.tab]() + "</main>" +
+      '<div class="footer">O Roteiro · trip-data.js · <button class="linklike" data-action="clear-local">' + esc(STR.labels.clearLocal) + "</button></div>";
+
+    const dl1 = app.querySelector(".day-list");
+    if (dl1) { dl1.scrollLeft = dlLeft; dl1.scrollTop = dlTop; }
+    if (resetScroll) { window.scrollTo(0, 0); resetScroll = false; }
+    else window.scrollTo(0, winY);
+  }
+  let resetScroll = false; /* set on tab change: a new view starts at the top */
+
+  /* ---------- views ---------- */
+  const VIEW = { itinerary: viewItinerary, places: viewPlaces, hotels: viewHotels, shopping: viewShopping, budget: viewBudget, tips: viewTips };
+
+  function viewItinerary() {
+    if (!D.days.length) return '<div class="empty">' + esc(STR.labels.emptyList) + "</div>";
+    const sel = D.days.find(d => d.id === state.selectedDayId) || D.days[0];
+    const todayBadge = '<span class="badge green">' + esc(STR.labels.today) + "</span>";
+
+    const listHtml = D.days.map(d =>
+      '<button class="day-card' + (d.id === sel.id ? " active" : "") + '" data-action="select-day" data-id="' + esc(d.id) + '">' +
+      '<span class="d-top"><span>' + esc(dayLabel(d)) + "</span><span>" +
+      (d.date === todayStr ? todayBadge : "") +
+      (d.pace ? '<span class="badge ' + (PACE_BADGE[d.pace] || "") + '">' + esc(STR.pace[d.pace] || d.pace) + "</span>" : "") + "</span></span>" +
+      '<span class="d-city"><span>' + esc(d.city || "") + "</span><span>" + (dayCost(d) ? money(dayCost(d)) : "") + "</span></span>" +
+      "</button>"
+    ).join("");
+
+    const isToday = sel.date === todayStr;
+    const nowHM = String(_now.getHours()).padStart(2, "0") + ":" + String(_now.getMinutes()).padStart(2, "0");
+    let nowId = null;
+    if (isToday) {
+      const nx = (sel.activities || []).find(a => !actDone(a) && a.time && a.time >= nowHM);
+      if (nx) nowId = nx.id;
+    }
+
+    const acts = (sel.activities || []).map(a => {
+      const color = CAT_COLORS[a.category] || CAT_COLORS.other;
+      const done = actDone(a);
+      return '<div class="act"><input type="checkbox" data-action="toggle-activity" data-id="' + esc(a.id) + '"' + (done ? " checked" : "") + ">" +
+        '<span class="time">' + esc(a.time || STR.labels.unscheduled) + "</span>" +
+        '<span class="dot" style="background:' + color + '"></span>' +
+        '<span><div class="a-title' + (done ? " strike" : "") + '">' + esc(a.title) +
+        (a.id === nowId ? ' <span class="badge green">' + esc(STR.labels.now) + "</span>" : "") + "</div>" +
+        '<div class="a-sub">' + esc(STR.category[a.category] || a.category || "") +
+        (a.note ? " · " + esc(a.note) : "") +
+        (a.address ? " · " + esc(a.address) : "") +
+        telLink(a.phone) +
+        (a.mapQuery ? " · " + mapLink(a.mapQuery) : "") + "</div></span>" +
+        '<span class="cost">' + (a.cost ? money(a.cost) : "") + "</span></div>";
+    }).join("");
+
+    const dayPlaces = places().filter(p => p.dayId === sel.id);
+    const dayTips = suggestions().filter(s => s.dayId === sel.id);
+
+    return '<div class="itinerary"><div class="day-list">' + listHtml + "</div>" +
+      '<div class="day-detail"><div class="card">' +
+      '<div class="day-head"><h2>' + esc(fmtLong.format(parseDate(sel.date))) + "</h2>" +
+      (isToday ? todayBadge : "") +
+      '<span class="meta">' + esc([sel.city, sel.base ? STR.labels.base + ": " + sel.base : ""].filter(Boolean).join(" · ")) + "</span>" +
+      (sel.pace ? '<span class="badge ' + (PACE_BADGE[sel.pace] || "") + '">' + esc(STR.pace[sel.pace] || sel.pace) + "</span>" : "") +
+      '<span class="meta" style="margin-left:auto">' + esc(STR.labels.dayTotal) + ": <b>" + money(dayCost(sel)) + "</b></span></div>" +
+      (sel.highlight ? '<p style="margin:8px 0 4px;font-weight:600">' + esc(sel.highlight) + "</p>" : "") +
+      (sel.notes ? '<div class="day-note">' + esc(sel.notes) + "</div>" : "") +
+      (acts ? '<div style="margin-top:8px">' + acts + "</div>" : '<div class="empty">' + esc(STR.labels.emptyList) + "</div>") +
+      "</div>" +
+      (dayPlaces.length ? '<div class="card"><h3>' + esc(STR.labels.linkedPlaces) + "</h3>" + dayPlaces.map(placeRow).join("") + "</div>" : "") +
+      (dayTips.length ? '<div class="card"><h3>' + esc(STR.labels.linkedTips) + "</h3>" + dayTips.map(tipRow).join("") + "</div>" : "") +
+      "</div></div>";
+  }
+
+  function statusSelect(action, id, current) {
+    return '<select class="status" data-action="' + action + '" data-id="' + esc(id) + '">' +
+      Object.keys(STR.status).map(s => '<option value="' + s + '"' + (s === current ? " selected" : "") + ">" + esc(STR.status[s]) + "</option>").join("") +
+      "</select>";
+  }
+
+  function placeRow(p) {
+    const st = placeStatus(p);
+    const needs = p.reservation && p.reservation !== "none";
+    const site = safeUrl(p.website);
+    const links = [p.mapQuery ? mapLink(p.mapQuery) : "", site ? '<a target="_blank" rel="noopener" href="' + esc(site) + '">' + esc(STR.labels.website) + "</a>" : ""].filter(Boolean).join(" · ");
+    return '<div class="list-row"><div class="grow">' +
+      '<div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><b>' + esc(p.name) + "</b>" +
+      '<span class="badge">' + esc(STR.placeType[p.type] || p.type || "") + "</span>" +
+      (needs ? '<span class="badge ' + (RESERVATION_BADGE[p.reservation] || "") + '">' + esc(STR.reservation[p.reservation] || p.reservation) + "</span>" : "") + "</div>" +
+      '<div class="meta">' + esc([p.city, p.area, p.bestTime ? STR.labels.bestTime + ": " + p.bestTime : ""].filter(Boolean).join(" · ")) +
+      (links ? " · " + links : "") + telLink(p.phone) + "</div>" +
+      (p.address ? '<div class="meta">' + esc(p.address) + "</div>" : "") +
+      (p.confirmationCode ? '<div class="meta">' + esc(STR.labels.confirmation) + ": <b>" + esc(p.confirmationCode) + "</b></div>" : "") +
+      (p.notes ? '<div class="meta">' + esc(p.notes) + "</div>" : "") + "</div>" +
+      '<div style="display:grid;gap:6px;justify-items:end">' +
+      (needs ? statusSelect("place-status", p.id, st) : "") +
+      (p.cost ? '<span class="cost">' + money(p.cost) + '</span><span class="badge">' + esc(STR.labels.referenceOnly) + "</span>" : "") + "</div></div>";
+  }
+
+  function viewPlaces() {
+    const types = ["all"].concat(Object.keys(STR.placeType).filter(t => places().some(p => p.type === t)));
+    const chips = types.map(t =>
+      '<button class="chip' + (state.placeType === t ? " active" : "") + '" data-action="place-type" data-type="' + t + '">' +
+      esc(t === "all" ? STR.labels.all : STR.placeType[t]) + "</button>"
+    ).join("") +
+      '<button class="chip' + (state.placeOnlyOpen ? " active" : "") + '" data-action="place-open">' + esc(STR.labels.needsAction) + "</button>";
+
+    let list = places();
+    if (state.placeType !== "all") list = list.filter(p => p.type === state.placeType);
+    if (state.placeOnlyOpen) list = list.filter(p => p.reservation && p.reservation !== "none" && !["paid", "done"].includes(placeStatus(p)));
+
+    return '<div class="chips">' + chips + "</div>" +
+      (list.length ? '<div class="card">' + list.map(placeRow).join("") + "</div>" : '<div class="empty">' + esc(STR.labels.emptyList) + "</div>");
+  }
+
+  function viewHotels() {
+    const list = hotels().slice().sort((a, b) => String(a.checkIn).localeCompare(String(b.checkIn)));
+    if (!list.length) return '<div class="empty">' + esc(STR.labels.emptyList) + "</div>";
+    const paid = sum(list.filter(h => ["paid", "done"].includes(hotelStatus(h))), h => h.cost);
+    const total = sum(list, h => h.cost);
+
+    return '<div class="card" style="margin-bottom:12px"><div class="stat-grid">' +
+      stat(STR.labels.total, money(total), "") +
+      stat(STR.labels.hotelsPaid, money(paid), "") +
+      stat(STR.labels.hotelsPending, money(total - paid), "") +
+      "</div></div>" +
+      '<div class="grid cols">' + list.map(h => {
+        const st = hotelStatus(h);
+        return '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start">' +
+          "<h3>" + esc(h.name) + "</h3>" + statusSelect("hotel-status", h.id, st) + "</div>" +
+          '<div class="meta">' + esc(h.city || "") + " · " +
+          esc(fmtDayMonth.format(parseDate(h.checkIn)) + " – " + fmtDayMonth.format(parseDate(h.checkOut))) +
+          " · " + nights(h) + " " + esc(STR.labels.nights) + "</div>" +
+          (h.confirmationCode ? '<div class="meta">' + esc(STR.labels.confirmation) + ": <b>" + esc(h.confirmationCode) + "</b></div>" : "") +
+          (h.address ? '<div class="meta">' + esc(h.address) + (h.mapQuery ? " · " + mapLink(h.mapQuery) : "") + "</div>" : (h.mapQuery ? '<div class="meta">' + mapLink(h.mapQuery) + "</div>" : "")) +
+          (h.notes ? '<div class="meta">' + esc(h.notes) + "</div>" : "") +
+          '<div style="margin-top:8px;font-weight:700;font-variant-numeric:tabular-nums">' + money(h.cost || 0) + "</div></div>";
+      }).join("") + "</div>";
+  }
+
+  function orderedBy(cat, list, sorter) {
+    if (!state.listOrder[cat]) state.listOrder[cat] = list.slice().sort(sorter).map(x => x.id);
+    const byId = new Map(list.map(x => [x.id, x]));
+    const out = state.listOrder[cat].map(id => byId.get(id)).filter(Boolean);
+    for (const x of list) if (!state.listOrder[cat].includes(x.id)) out.push(x);
+    return out;
+  }
+
+  function viewShopping() {
+    const all = shopping();
+    if (!all.length) return '<div class="empty">' + esc(STR.labels.emptyList) + "</div>";
+    const pr = { high: 0, medium: 1, low: 2 };
+    const list = orderedBy("shopping", all, (a, b) => (shopDone(a) - shopDone(b)) || ((pr[a.priority] ?? 3) - (pr[b.priority] ?? 3)));
+    const open = list.filter(s => !shopDone(s));
+    const rows = list.map(s =>
+      '<label class="list-row" style="cursor:pointer"><input type="checkbox" data-action="toggle-shopping" data-id="' + esc(s.id) + '"' + (shopDone(s) ? " checked" : "") + ">" +
+      '<div class="grow' + (shopDone(s) ? " strike" : "") + '"><b>' + esc(s.title) + "</b> " +
+      '<span class="badge ' + (s.priority === "high" ? "red" : s.priority === "medium" ? "amber" : "") + '">' + esc(STR.priority[s.priority] || s.priority || "") + "</span>" +
+      '<div class="meta">' + esc([s.city, s.category, s.notes].filter(Boolean).join(" · ")) + "</div></div>" +
+      '<span class="cost">' + (s.cost ? money(s.cost) : "") + "</span></label>"
+    ).join("");
+
+    return '<div class="card" style="margin-bottom:12px"><div class="stat-grid">' +
+      stat(STR.labels.open, money(sum(open, s => s.cost)), open.length + " " + STR.labels.items) +
+      stat(STR.labels.total, money(sum(list, s => s.cost)), list.length + " " + STR.labels.items) +
+      "</div></div><div class=\"card\">" + rows + "</div>";
+  }
+
+  function stat(label, value, sub) {
+    return '<div class="stat"><div class="label">' + esc(label) + '</div><div class="value">' + value + "</div>" +
+      (sub ? '<div class="sub">' + esc(sub) + "</div>" : "") + "</div>";
+  }
+
+  function viewBudget() {
+    const b = budget();
+    const target = Number(T.targetBudget) || 0;
+    const delta = target - b.projected;
+    const pct = target ? Math.min((b.projected / target) * 100, 100) : 0;
+    const hasHome = T.homeCurrency && typeof T.exchangeRate === "number";
+    const stressRate = hasHome ? T.exchangeRate * (1 + (T.exchangeStressPercent || 0) / 100) : 0;
+
+    const catTotals = {};
+    D.days.forEach(d => (d.activities || []).forEach(a => {
+      const k = a.category || "other";
+      catTotals[k] = (catTotals[k] || 0) + (Number(a.cost) || 0);
+    }));
+    const maxCat = Math.max(1, ...Object.values(catTotals));
+    const catBars = Object.entries(catTotals).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
+      '<div class="bar-row"><span>' + esc(STR.category[k] || k) + '</span><div class="bar"><div style="width:' +
+      (v / maxCat * 100).toFixed(1) + "%;background:" + (CAT_COLORS[k] || CAT_COLORS.other) + '"></div></div><span class="num">' + money(v) + "</span></div>"
+    ).join("");
+
+    const pt = preTrip();
+    let preTripCard = "";
+    if (pt.length) {
+      const rows = pt.map(it => {
+        const cur = it.currency || T.homeCurrency || T.currency;
+        return '<div class="b-row"><span>' + esc(it.title) +
+          (it.paid ? ' <span class="badge green">' + esc(STR.status.paid) + "</span>" : "") +
+          (it.notes ? ' <span class="meta">· ' + esc(it.notes) + "</span>" : "") +
+          "</span><span>" + fmtCode(Number(it.cost) || 0, cur) + "</span></div>";
+      }).join("");
+      preTripCard = '<div class="card"><h3>' + esc(STR.labels.preTrip) + "</h3>" +
+        '<div class="stat-grid" style="margin:8px 0 6px">' +
+        stat(STR.labels.total, b.preTripOk ? fmtCode(b.preTripTotal, b.reportCur) : "—", b.preTripOk ? "" : STR.labels.noConvert) +
+        stat(STR.labels.grandTotal, b.grandTotal !== null ? fmtCode(b.grandTotal, b.reportCur) : "—", b.grandTotal !== null ? "" : STR.labels.noConvert) +
+        "</div>" + rows + "</div>";
+    }
+
+    return '<div class="grid">' +
+      '<div class="card"><div class="stat-grid">' +
+      stat(STR.labels.projected, money(b.projected, { forceTrip: true }), hasHome ? "≈ " + money(b.projected, { forceHome: true }) : "") +
+      (target ? stat(STR.labels.target, money(target, { forceTrip: true }),
+        (delta >= 0 ? STR.labels.remaining : STR.labels.overBy) + " " + money(Math.abs(delta), { forceTrip: true })) : "") +
+      (hasHome ? stat(STR.labels.inHomeCurrency, money(b.projected, { forceHome: true }),
+        "≈ " + fmtCode(b.projected * stressRate, T.homeCurrency) + " " + STR.labels.stressedRate) : "") +
+      "</div>" +
+      (target ? '<div class="progress' + (b.projected > target ? " over" : "") + '"><div style="width:' + pct.toFixed(1) + '%"></div></div>' : "") +
+      "</div>" +
+      '<div class="card"><h3>' + esc(STR.labels.breakdown) + "</h3>" +
+      '<div class="b-row"><span>' + esc(STR.labels.activitiesExLodging) + "</span><span>" + money(b.activitiesTotal - b.lodgingActivities) + "</span></div>" +
+      '<div class="b-row"><span>' + esc(STR.labels.hotelsBudget) + "</span><span>" + money(b.hotelsTotal) + "</span></div>" +
+      (b.lodgingActivities > 0 ? '<div class="b-row"><span>' + esc(STR.labels.lodgingExtra) + "</span><span>" + money(b.lodgingActivities) + "</span></div>" : "") +
+      '<div class="b-row"><span>' + esc(T.includeShoppingInBudget ? STR.labels.shoppingIncluded : STR.labels.shoppingExcluded) + "</span><span>" +
+      (T.includeShoppingInBudget ? money(b.included) : '<span class="meta">' + money(b.shoppingTotal) + "</span>") + "</span></div>" +
+      '<div class="b-row"><span>' + esc(STR.labels.contingency) + " (" + (T.contingencyPercent || 0) + "%)</span><span>" + money(b.contingency) + "</span></div>" +
+      '<div class="b-row total"><span>' + esc(STR.labels.projected) + "</span><span>" + money(b.projected) + "</span></div>" +
+      (b.placesEstimates > 0 ? '<div class="b-row muted"><span>' + esc(STR.labels.placesEstimates) + "</span><span>" + money(b.placesEstimates) + "</span></div>" : "") +
+      "</div>" +
+      preTripCard +
+      '<div class="card"><h3>' + esc(STR.labels.byCategory) + "</h3>" + (catBars || '<div class="empty">' + esc(STR.labels.emptyList) + "</div>") + "</div>" +
+      (hasHome ? '<div class="card meta">' + esc(STR.labels.exchangeRate) + ": 1 " + esc(T.currency) + " = " +
+        T.exchangeRate.toLocaleString(locale, { maximumFractionDigits: 6 }) + " " + esc(T.homeCurrency) +
+        " · 1 " + esc(T.homeCurrency) + " = " + (1 / T.exchangeRate).toLocaleString(locale, { maximumFractionDigits: 4 }) + " " + esc(T.currency) +
+        (T.exchangeStressPercent ? " · +" + T.exchangeStressPercent + "% = " + stressRate.toLocaleString(locale, { maximumFractionDigits: 6 }) + " " + esc(T.homeCurrency) : "") + "</div>" : "") +
+      "</div>";
+  }
+
+  function tipRow(s) {
+    const day = D.days.find(d => d.id === s.dayId);
+    return '<label class="list-row" style="cursor:pointer"><input type="checkbox" data-action="toggle-suggestion" data-id="' + esc(s.id) + '"' + (sugDone(s) ? " checked" : "") + ">" +
+      '<div class="grow' + (sugDone(s) ? " strike" : "") + '"><b>' + esc(s.title) + "</b> " +
+      '<span class="badge ' + (s.impact === "high" ? "red" : s.impact === "medium" ? "amber" : "") + '">' + esc(STR.impact[s.impact] || s.impact || "") + "</span>" +
+      '<div class="meta">' + esc([s.category, day ? dayLabel(day) : "", s.notes].filter(Boolean).join(" · ")) + "</div></div></label>";
+  }
+
+  function viewTips() {
+    const all = suggestions();
+    if (!all.length) return '<div class="empty">' + esc(STR.labels.emptyList) + "</div>";
+    const im = { high: 0, medium: 1, low: 2 };
+    const list = orderedBy("tips", all, (a, b) => (sugDone(a) - sugDone(b)) || ((im[a.impact] ?? 3) - (im[b.impact] ?? 3)));
+    return '<div class="card">' + list.map(tipRow).join("") + "</div>";
+  }
+
+  /* ---------- export (merges overlay back into the data file) ---------- */
+  function exportData() {
+    const c = JSON.parse(JSON.stringify(D));
+    (c.shopping || []).forEach(s => { const e = state.overlay.shoppingDone[s.id]; if (e) s.done = e.v; });
+    (c.suggestions || []).forEach(s => { const e = state.overlay.suggestionDone[s.id]; if (e) s.done = e.v; });
+    (c.places || []).forEach(p => { const e = state.overlay.placeStatus[p.id]; if (e) p.reservationStatus = e.v; });
+    (c.hotels || []).forEach(h => { const e = state.overlay.hotelStatus[h.id]; if (e) h.status = e.v; });
+    (c.days || []).forEach(d => (d.activities || []).forEach(a => { const e = state.overlay.activityDone[a.id]; if (e) a.done = e.v; }));
+    c.trip.updatedAt = new Date().toISOString().slice(0, 10);
+    const blob = new Blob(["window.TRIP_DATA = " + JSON.stringify(c, null, 2) + ";\n"], { type: "text/javascript" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "trip-data.js";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    state.exportedNotice = true;
+    render();
+  }
+
+  /* ---------- events ---------- */
+  app.addEventListener("click", e => {
+    const t = e.target.closest("[data-action]");
+    if (!t || t.matches("input,select")) return;
+    const a = t.dataset.action;
+    if (a === "tab") {
+      state.tab = t.dataset.tab;
+      state.exportedNotice = false;
+      state.listOrder = { shopping: null, tips: null };
+      resetScroll = true;
+      render();
+    }
+    else if (a === "select-day") { state.selectedDayId = t.dataset.id; render(); }
+    else if (a === "place-type") { state.placeType = t.dataset.type; render(); }
+    else if (a === "place-open") { state.placeOnlyOpen = !state.placeOnlyOpen; render(); }
+    else if (a === "toggle-currency") { state.showHome = !state.showHome; render(); }
+    else if (a === "toggle-notes") { state.showNotes = !state.showNotes; render(); }
+    else if (a === "clear-local") {
+      if (confirm(STR.labels.clearLocalConfirm)) {
+        state.overlay = { shoppingDone: {}, suggestionDone: {}, activityDone: {}, placeStatus: {}, hotelStatus: {} };
+        saveOverlay();
+        render();
+      }
+    }
+    else if (a === "export") exportData();
+  });
+
+  app.addEventListener("change", e => {
+    const t = e.target.closest("[data-action]");
+    if (!t) return;
+    const a = t.dataset.action, id = t.dataset.id;
+    if (a === "toggle-shopping") setMark("shoppingDone", id, t.checked);
+    else if (a === "toggle-suggestion") setMark("suggestionDone", id, t.checked);
+    else if (a === "toggle-activity") setMark("activityDone", id, t.checked);
+    else if (a === "place-status") setMark("placeStatus", id, t.value);
+    else if (a === "hotel-status") setMark("hotelStatus", id, t.value);
+    else return;
+    render();
+  });
+
+  render();
+}
+</script>
+</body>
+</html>
